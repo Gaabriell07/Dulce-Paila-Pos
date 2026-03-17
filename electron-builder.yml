@@ -1,0 +1,67 @@
+# Configuracion de electron-builder
+# Archivo: electron-builder.yml
+# Define como empaquetar la aplicacion para cada plataforma
+
+appId: com.heladeria.pos
+productName: "Heladeria POS"
+copyright: "Heladeria El Glaciar"
+
+# Directorio de salida del build
+directories:
+  output: dist-electron
+  buildResources: resources
+
+# Archivos a incluir en el paquete final
+files:
+  - dist/**/*
+  - electron/**/*
+  - node_modules/**/*
+  - package.json
+
+# Recursos extra que se copian fuera de asar
+extraResources:
+  - from: data
+    to: data
+    filter:
+      - "**/*"
+      - "!*.db"
+
+# Configuracion para Windows
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icono.ico
+  requestedExecutionLevel: asInvoker
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: resources/icono.ico
+  uninstallerIcon: resources/icono.ico
+  installerHeaderIcon: resources/icono.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: "Heladeria POS"
+  perMachine: false
+
+# Configuracion para macOS
+mac:
+  target:
+    - dmg
+  icon: resources/icono.icns
+  category: public.app-category.business
+
+# Configuracion para Linux
+linux:
+  target:
+    - AppImage
+    - deb
+  icon: resources/icono.png
+  category: Office
+
+# Protocolo de actualizacion (deshabilitado para uso offline)
+publish:
+  provider: generic
+  url: ""

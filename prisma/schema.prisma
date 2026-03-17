@@ -1,0 +1,59 @@
+// Prisma Schema - Base de datos SQLite para el sistema POS de Heladeria
+// Archivo: prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Tabla principal de productos del sistema POS
+model Producto {
+  id            Int            @id @default(autoincrement())
+  nombre        String
+  precio        Float
+  stock         Int            @default(0)
+  imagen_ruta   String?
+  categoria     String         @default("General")
+  activo        Boolean        @default(true)
+  creado_en     DateTime       @default(now())
+  actualizado_en DateTime      @updatedAt
+
+  // Relacion con el detalle de ventas
+  detalle_ventas DetalleVenta[]
+
+  @@map("productos")
+}
+
+// Tabla de ventas registradas
+model Venta {
+  id            Int            @id @default(autoincrement())
+  total         Float
+  fecha         DateTime       @default(now())
+  estado        String         @default("completada")
+  cajero        String?
+
+  // Relacion con el detalle de ventas
+  detalle_ventas DetalleVenta[]
+
+  @@map("ventas")
+}
+
+// Tabla de detalle por venta (productos vendidos)
+model DetalleVenta {
+  id            Int     @id @default(autoincrement())
+  venta_id      Int
+  producto_id   Int
+  cantidad      Int
+  precio_unitario Float
+  subtotal      Float
+
+  // Relaciones
+  venta         Venta   @relation(fields: [venta_id], references: [id])
+  producto      Producto @relation(fields: [producto_id], references: [id])
+
+  @@map("detalle_venta")
+}
